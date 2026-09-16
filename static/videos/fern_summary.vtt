@@ -1,0 +1,156 @@
+WEBVTT
+Kind: captions
+Language: en
+
+NOTE
+Descriptive captions for a silent video. The reel has no audio
+track; these cues describe the on-screen content.
+
+1
+00:00:00.000 --> 00:00:02.250
+FERN: Fourier Evidential Regression Network.
+
+2
+00:00:02.250 --> 00:00:04.500
+For robotic information gathering.
+
+3
+00:00:04.500 --> 00:00:07.500
+FERN architecture: one O(1) forward pass.
+
+4
+00:00:07.500 --> 00:00:10.500
+Input, Fourier encoding, 3 residual blocks, NIG head.
+
+5
+00:00:10.500 --> 00:00:13.500
+Variance splits into epistemic and aleatoric.
+
+6
+00:00:13.500 --> 00:00:16.500
+Env1, n17e073: smooth basin, localized high relief.
+
+7
+00:00:16.500 --> 00:00:19.500
+RMSE 6.217 against POAM 13.460. 2.2 times lower.
+
+8
+00:00:19.500 --> 00:00:24.000
+Env1 mission, ten episodes in timelapse.
+
+9
+00:00:24.000 --> 00:00:28.500
+Ground truth, FERN prediction, and uncertainty.
+
+10
+00:00:28.500 --> 00:00:31.500
+Env4, n42e054: flat basin to steep terrain.
+
+11
+00:00:31.500 --> 00:00:34.500
+RMSE 1.918 against POAM 3.999. 2.1 times lower.
+
+12
+00:00:34.500 --> 00:00:39.000
+Env4 mission in timelapse.
+
+13
+00:00:39.000 --> 00:00:43.500
+Waypoints gather along the steep transitions.
+
+14
+00:00:43.500 --> 00:00:46.500
+Env6, n44w111: enclosed, valley-like regions.
+
+15
+00:00:46.500 --> 00:00:49.500
+RMSE 5.853 against POAM 13.840. 2.4 times lower.
+
+16
+00:00:49.500 --> 00:00:54.000
+Env6 mission in timelapse.
+
+17
+00:00:54.000 --> 00:00:58.500
+Uncertainty persists in the enclosed valleys.
+
+18
+00:00:58.500 --> 00:01:01.500
+Env8, n47w124: dense, high-frequency variation.
+
+19
+00:01:01.500 --> 00:01:04.500
+RMSE 7.311 against POAM 16.970. 2.3 times lower.
+
+20
+00:01:04.500 --> 00:01:09.000
+Env8 mission in timelapse.
+
+21
+00:01:09.000 --> 00:01:13.500
+The most spatially variable of the eight tiles.
+
+22
+00:01:13.500 --> 00:01:16.000
+Pre-deployment marsh simulation.
+
+23
+00:01:16.000 --> 00:01:18.500
+USGS 3DEP LiDAR, ten episodes, 50 waypoints each.
+
+24
+00:01:18.500 --> 00:01:21.000
+RMSE falls from 0.213 m to 0.062 m.
+
+25
+00:01:21.000 --> 00:01:25.000
+Ten-episode marshland simulation in timelapse.
+
+26
+00:01:25.000 --> 00:01:29.000
+The cyan planned path targets high-uncertainty regions.
+
+27
+00:01:29.000 --> 00:01:33.000
+Uncertainty drops once measurements arrive.
+
+28
+00:01:33.000 --> 00:01:35.500
+Physical AAV experiment, 157 by 130 m marsh site.
+
+29
+00:01:35.500 --> 00:01:38.000
+Three episodes, 107 waypoints at 35.2 m AGL.
+
+30
+00:01:38.000 --> 00:01:40.500
+RMSE 0.200, then 0.141, then 0.129 m.
+
+31
+00:01:40.500 --> 00:01:45.500
+Footage of the autonomous flight.
+
+32
+00:01:45.500 --> 00:01:50.500
+Left: the AAV and its trajectory over satellite imagery.
+
+33
+00:01:50.500 --> 00:01:55.500
+Right: onboard imagery of the marsh vegetation.
+
+34
+00:01:55.500 --> 00:02:00.500
+Waypoints concentrated near the trench areas.
+
+35
+00:02:00.500 --> 00:02:02.500
+35 percent lower RMSE.
+
+36
+00:02:02.500 --> 00:02:04.500
+Over three autonomous flight episodes.
+
+37
+00:02:04.500 --> 00:02:06.500
+fern-rig.github.io
+
