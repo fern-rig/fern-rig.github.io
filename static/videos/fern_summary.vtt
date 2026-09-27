@@ -19,110 +19,105 @@ For robotic information gathering.
 Contributions.
 
 4
-00:00:06.500 --> 00:00:08.500
-Calibrated uncertainty decomposition.
+00:00:06.500 --> 00:00:09.000
+Separated uncertainty, better accuracy.
 
 5
-00:00:08.500 --> 00:00:10.500
-Total-variance information gain.
+00:00:09.000 --> 00:00:11.500
+Total-variance gain, importance-sampled routing.
 
 6
-00:00:10.500 --> 00:00:12.500
-Importance-sampled TSP planning.
+00:00:11.500 --> 00:00:14.500
+Validated across three domains.
 
 7
-00:00:12.500 --> 00:00:14.500
-Validated in simulation and the field.
-
-8
 00:00:14.500 --> 00:00:17.500
 FERN architecture: one O(1) forward pass.
 
-9
+8
 00:00:17.500 --> 00:00:20.500
 Input, Fourier encoding, 3 residual blocks, NIG head.
 
-10
+9
 00:00:20.500 --> 00:00:23.500
 Emitting the four evidential parameters.
 
-11
+10
 00:00:23.500 --> 00:00:28.000
 Env1, n17e073: smooth basin, localized high relief.
 
-12
+11
 00:00:28.000 --> 00:00:32.500
 Ten episodes: ground truth, prediction, uncertainty.
 
-13
+12
 00:00:32.500 --> 00:00:37.000
 Env4, n42e054: flat basin to steep terrain.
 
-14
+13
 00:00:37.000 --> 00:00:41.500
 Waypoints gather along the steep transitions.
 
-15
+14
 00:00:41.500 --> 00:00:46.000
 Env6, n44w111: enclosed, valley-like regions.
 
-16
+15
 00:00:46.000 --> 00:00:50.500
 Uncertainty persists in the enclosed valleys.
 
-17
+16
 00:00:50.500 --> 00:00:55.000
 Env8, n47w124: dense, high-frequency variation.
 
-18
+17
 00:00:55.000 --> 00:00:59.500
 The most spatially variable of the eight tiles.
 
-19
+18
 00:00:59.500 --> 00:01:03.500
 Ten-episode marshland simulation in timelapse.
 
-20
+19
 00:01:03.500 --> 00:01:07.500
 The cyan planned path targets high-uncertainty regions.
 
-21
+20
 00:01:07.500 --> 00:01:11.500
 Uncertainty drops once measurements arrive.
 
-22
+21
 00:01:11.500 --> 00:01:16.500
 Footage of the autonomous flight.
 
-23
+22
 00:01:16.500 --> 00:01:21.500
 Left: the AAV and its trajectory over satellite imagery.
 
-24
+23
 00:01:21.500 --> 00:01:26.500
 Right: onboard imagery of the marsh vegetation.
 
-25
+24
 00:01:26.500 --> 00:01:31.500
 Waypoints concentrated near the trench areas.
 
-26
+25
 00:01:31.500 --> 00:01:33.700
 Conclusion.
 
-27
+26
 00:01:33.700 --> 00:01:35.900
 72.6% lower RMSE than baselines.
 
-28
+27
 00:01:35.900 --> 00:01:38.100
 52.7% further gain from the planner.
 
-29
+28
 00:01:38.100 --> 00:01:40.300
 35% lower RMSE in the AAV mission.
 
-30
+29
 00:01:40.300 --> 00:01:42.500
 Future work: dynamic fields, multi-robot.
-
