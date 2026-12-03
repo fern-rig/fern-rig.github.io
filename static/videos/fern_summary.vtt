@@ -108,11 +108,11 @@ Conclusion.
 
 26
 00:01:33.700 --> 00:01:35.900
-72.6% lower RMSE than baselines.
+73.0% lower RMSE than baselines.
 
 27
 00:01:35.900 --> 00:01:38.100
-52.7% further gain from the planner.
+51.9% further gain from the planner.
 
 28
 00:01:38.100 --> 00:01:40.300

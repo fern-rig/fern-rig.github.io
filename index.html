@@ -59,7 +59,7 @@
   <div class="abstract-text">
     <p>Robotic Information Gathering (RIG) relies on the uncertainty quantification of an inference model to identify critical regions of a spatial field for efficient data collection. Gaussian Processes with stationary and nonstationary kernels have been widely adopted for this task, but existing RIG algorithms often struggle to capture prediction uncertainty accurately in real-world spatial data, where variability differs across locations &mdash; leading to poor map construction.</p>
     <p>We propose the <strong>Fourier Evidential Regression Network (FERN)</strong>, which provides calibrated uncertainty estimates and disentangles <strong>aleatoric uncertainty</strong> (observation noise) from <strong>epistemic uncertainty</strong> (lack of data). Learning uncertainty in this form enables RIG systems to generate high-fidelity maps.</p>
-    <p>Building on this, we propose an <strong>importance-sampling-based information-theoretic planning</strong> algorithm that exploits FERN's uncertainty decomposition to collect more informative data around high-error regions, ordering the resulting waypoints with a TSP solver and executing them along kinodynamically feasible trajectories.</p>
+    <p>Building on this, we propose an <strong>importance-sampling-based information-theoretic planning</strong> algorithm that exploits FERN's uncertainty decomposition to collect more informative data around high-error regions, ordering the resulting waypoints with a TSP solver and executing them along kinematically feasible trajectories.</p>
     <p>We evaluate FERN on elevation-mapping tasks across eight geospatial environments, where it delivers better accuracy and uncertainty calibration than commonly used GP-based probabilistic models. Field experiments further demonstrate that FERN guides an Autonomous Aerial Vehicle (AAV) in collecting aerial imagery over a coastal marshland site, reducing elevation RMSE by 35% across three episodes.</p>
   </div>
 </div></section><div class="divider"></div>
@@ -78,7 +78,7 @@
 <section id="method"><div class="inner fade-in">
   <div class="sec-label">Approach</div><h2 class="sec-title">Uncertainty Quantification with Deep Evidential Regression</h2>
   <div class="method-text">
-    <p>FERN builds on Deep Evidential Regression (DER), which performs <em>second-order</em> risk minimization: instead of directly predicting a likelihood over the target $y$, the network predicts the parameters of a distribution <em>over the likelihood itself</em>. For regression, this is the conjugate Normal-Inverse-Gamma (NIG) family, parameterized by $(\gamma, \nu, \alpha, \beta)$. A neural network $\mathcal{F}_{\Phi}$ maps each spatial coordinate directly to these four evidential parameters.</p>
+    <p>FERN builds on Deep Evidential Regression (DER), which performs <em>second-order</em> risk minimization: instead of directly predicting a likelihood over the target <em>y</em>, the network predicts the parameters of a distribution <em>over the likelihood itself</em>. For regression, this is the conjugate Normal-Inverse-Gamma (NIG) family, parameterized by (&gamma;, &nu;, &alpha;, &beta;). A neural network <em>F</em><sub>&Phi;</sub> maps each spatial coordinate directly to these four evidential parameters.</p>
     <p>This hierarchical model yields closed-form expressions for the predictive mean and for the two uncertainty components &mdash; no sampling or ensembling required at inference time.</p>
   </div>
 
@@ -87,7 +87,7 @@
 
   <div class="fig-wrap fade-in">
     <img src="./static/images/fern_net.png" alt="FERN network architecture diagram">
-    <div class="fig-caption"><strong>FERN architecture.</strong> Input coordinates are encoded by a frozen Random Fourier Feature (RFF) layer, refined by 3 residual blocks (LayerNorm &rarr; GELU &rarr; Dropout with skip connections), and projected to Normal-Inverse-Gamma parameters $(\gamma,\nu,\alpha,\beta)$ for closed-form uncertainty estimation in a single $O(1)$ forward pass.</div>
+    <div class="fig-caption"><strong>FERN architecture.</strong> Input coordinates are encoded by a frozen Random Fourier Feature (RFF) layer, refined by 3 residual blocks (LayerNorm &rarr; GELU &rarr; Dropout with skip connections), and projected to Normal-Inverse-Gamma parameters (&gamma;, &nu;, &alpha;, &beta;) for closed-form uncertainty estimation in a single <em>O</em>(1) forward pass.</div>
   </div>
 
   <div class="arch-box fade-in">
@@ -102,14 +102,14 @@
   </div>
 
   <div class="method-text">
-    <p>Spatial coordinates are min-max normalized, then lifted by a fixed random Fourier feature map before entering the residual backbone &mdash; a Fourier Feature MLP chosen to counteract the spectral bias of standard MLPs, which tend to over-smooth high-frequency spatial structure. The model is optimized with the evidential loss $\mathcal{L}_{\text{EDL}} = \mathcal{L}_{\text{NLL}} + \lambda\mathcal{L}_{\text{reg}}$, where the regularizer penalizes high evidence on incorrect predictions.</p>
+    <p>Spatial coordinates are min-max normalized, then lifted by a fixed random Fourier feature map before entering the residual backbone &mdash; a Fourier Feature MLP chosen to counteract the spectral bias of standard MLPs, which tend to over-smooth high-frequency spatial structure. The model is optimized with the evidential loss <em>L</em><sub>EDL</sub> = <em>L</em><sub>NLL</sub> + &lambda;<em>L</em><sub>reg</sub>, where the regularizer penalizes high evidence on incorrect predictions.</p>
     <h4>Continual, warm-started learning</h4>
     <p>At each mission episode, FERN is fine-tuned from the previous episode's checkpoint rather than reinitialized, retaining previously learned field structure while a scaled-down learning rate and short linear warmup prevent loss spikes at episode boundaries. Because every episode trains on the <em>entire</em> cumulative dataset, the model continuously reconciles new evidence with prior structure as the mission advances.</p>
   </div>
 
   <h2 class="sec-title" style="margin-top:3rem">Information-Theoretic Trajectory Planning</h2>
   <div class="method-text">
-    <p>After every model update, FERN's closed-form $\sigma_{\text{total}}$ map drives a two-stage active-sensing loop: importance-sampled waypoint selection, followed by minimum-length routing and kinodynamically feasible trajectory generation.</p>
+    <p>After every model update, FERN's closed-form &sigma;<sub>total</sub> map drives a two-stage active-sensing loop: importance-sampled waypoint selection, followed by minimum-length routing and kinematically feasible trajectory generation.</p>
   </div>
 
   <div class="eq-box">w<sub>i</sub> = σ<sub>total</sub>(x<sub>i</sub>) &nbsp;/&nbsp; Σ<sub>j</sub> σ<sub>total</sub>(x<sub>j</sub>)</div>
@@ -122,11 +122,11 @@
       <div class="arch-node"><div class="n-title">Systematic Resampling</div><div class="n-sub">n<sub>b</sub> waypoints</div></div><div class="arch-arr">&rarr;</div>
       <div class="arch-node"><div class="n-title">Coverage Merge</div><div class="n-sub">radius r<sub>cov</sub></div></div><div class="arch-arr">&rarr;</div>
       <div class="arch-node core"><div class="n-title">LKH-3 TSP</div><div class="n-sub">open path π*</div></div><div class="arch-arr">&rarr;</div>
-      <div class="arch-node"><div class="n-title">Bézier Trajectory</div><div class="n-sub">kinodynamic</div></div>
+      <div class="arch-node"><div class="n-title">Bézier Trajectory</div><div class="n-sub">kinematic</div></div>
     </div>
   </div>
   <div class="method-text">
-    <p>Because the evidence parameter $\nu$ grows only where data has been collected, low importance weights in previously sampled regions steer the planner away from revisits &mdash; without any explicit occupancy bookkeeping. Systematic resampling then evenly spreads the sensing budget across multiple high-uncertainty zones rather than collapsing onto a single mode, and the resulting waypoints are ordered into a minimum-length open path with the LKH-3 TSP solver before being converted into a smooth, kinodynamically feasible flight trajectory.</p>
+    <p>Because the evidence parameter &nu; grows only where data has been collected, low importance weights in previously sampled regions steer the planner away from revisits &mdash; without any explicit occupancy bookkeeping. Systematic resampling then evenly spreads the sensing budget across multiple high-uncertainty zones rather than collapsing onto a single mode, and the resulting waypoints are ordered into a minimum-length open path with the LKH-3 TSP solver before being converted into a smooth, kinematically feasible flight trajectory.</p>
   </div>
 </div></section><div class="divider"></div>
 
@@ -134,9 +134,9 @@
 <section id="results"><div class="inner-w fade-in" style="padding:0 2rem">
   <div class="sec-label">Evaluation</div><h2 class="sec-title">Benchmark Results</h2>
   <div class="stats-row">
-    <div class="stat"><div class="stat-val">72.6% &plusmn;22.5%</div><div class="stat-label">Avg. RMSE reduction vs. baselines</div></div>
+    <div class="stat"><div class="stat-val">73.0% &plusmn;22.1%</div><div class="stat-label">Avg. RMSE reduction vs. baselines</div></div>
     <div class="stat"><div class="stat-val">8</div><div class="stat-label">Geospatial benchmark environments</div></div>
-    <div class="stat"><div class="stat-val">8/8</div><div class="stat-label">Envs with best RMSE, SMSE &amp; MSLL</div></div>
+    <div class="stat"><div class="stat-val">8/8</div><div class="stat-label">Envs with best RMSE &amp; MSLL</div></div>
     <div class="stat"><div class="stat-val">97.3%</div><div class="stat-label">RMSE reduction vs. SSGP (weakest baseline)</div></div>
   </div>
 
@@ -144,25 +144,25 @@
 
   <div class="data-table-wrap">
     <table class="data-table">
-      <caption><strong>Table.</strong> Benchmark comparison of FERN, POAM, SSGP, and OVC across eight geospatial environments. Mean &plusmn; std over 10 seeds, final episode of a 20-episode run. RMSE in metres, SMSE unitless, MSLL in nats. Lower is better for all metrics; best per environment/metric in <strong>bold</strong>.</caption>
-      <thead><tr><th>Env</th><th colspan="3">FERN</th><th colspan="3">POAM</th><th colspan="3">SSGP</th><th colspan="3">OVC</th></tr>
-      <tr><th></th><th>RMSE</th><th>SMSE</th><th>MSLL</th><th>RMSE</th><th>SMSE</th><th>MSLL</th><th>RMSE</th><th>SMSE</th><th>MSLL</th><th>RMSE</th><th>SMSE</th><th>MSLL</th></tr></thead>
+      <caption><strong>Table.</strong> Benchmark comparison of FERN, POAM, SSGP, and OVC across eight geospatial environments, under uncertainty-driven importance sampling. Mean &plusmn; std over 10 seeds (0&ndash;9), final episode of a 20-episode run with 300 sampled points per episode. RMSE in metres, MSLL in nats. Lower is better for both; best per environment/metric in <strong>bold</strong>.</caption>
+      <thead><tr><th>Env</th><th colspan="2">FERN</th><th colspan="2">POAM</th><th colspan="2">SSGP</th><th colspan="2">OVC</th></tr>
+      <tr><th></th><th>RMSE</th><th>MSLL</th><th>RMSE</th><th>MSLL</th><th>RMSE</th><th>MSLL</th><th>RMSE</th><th>MSLL</th></tr></thead>
       <tbody>
-      <tr><td>Env1</td><td class="best">6.217&plusmn;0.66</td><td class="best">0.0093</td><td class="best">&minus;2.408</td><td>13.460&plusmn;0.26</td><td>0.043</td><td>&minus;1.597</td><td>184.9&plusmn;63.0</td><td>9.016</td><td>6.333</td><td>16.740&plusmn;0.53</td><td>0.067</td><td>&minus;1.352</td></tr>
-      <tr><td>Env2</td><td class="best">4.352&plusmn;0.40</td><td class="best">0.0091</td><td class="best">&minus;2.293</td><td>7.999&plusmn;0.23</td><td>0.031</td><td>&minus;1.783</td><td>83.20&plusmn;20.99</td><td>3.501</td><td>8.488</td><td>9.968&plusmn;0.74</td><td>0.048</td><td>&minus;1.512</td></tr>
-      <tr><td>Env3</td><td class="best">2.592&plusmn;0.29</td><td class="best">0.0035</td><td class="best">&minus;2.659</td><td>5.709&plusmn;0.24</td><td>0.017</td><td>&minus;2.075</td><td>134.9&plusmn;55.3</td><td>10.740</td><td>22.870</td><td>9.581&plusmn;1.74</td><td>0.049</td><td>&minus;1.536</td></tr>
-      <tr><td>Env4</td><td class="best">1.918&plusmn;0.25</td><td class="best">0.0014</td><td class="best">&minus;2.852</td><td>3.999&plusmn;0.42</td><td>0.006</td><td>&minus;2.597</td><td>224.1&plusmn;54.1</td><td>20.110</td><td>34.250</td><td>9.499&plusmn;1.38</td><td>0.035</td><td>&minus;1.711</td></tr>
-      <tr><td>Env5</td><td class="best">2.047&plusmn;0.18</td><td class="best">0.0016</td><td class="best">&minus;2.900</td><td>4.066&plusmn;0.18</td><td>0.006</td><td>&minus;2.593</td><td>163.6&plusmn;65.6</td><td>11.220</td><td>25.650</td><td>6.191&plusmn;0.26</td><td>0.014</td><td>&minus;2.127</td></tr>
-      <tr><td>Env6</td><td class="best">5.853&plusmn;0.53</td><td class="best">0.0300</td><td class="best">&minus;1.707</td><td>13.840&plusmn;0.30</td><td>0.167</td><td>&minus;0.926</td><td>218.0&plusmn;86.5</td><td>47.200</td><td>5.244</td><td>16.850&plusmn;0.34</td><td>0.247</td><td>&minus;0.697</td></tr>
-      <tr><td>Env7</td><td class="best">4.478&plusmn;0.53</td><td class="best">0.0074</td><td class="best">&minus;2.444</td><td>10.240&plusmn;0.33</td><td>0.038</td><td>&minus;1.678</td><td>253.7&plusmn;168.9</td><td>32.370</td><td>8.224</td><td>14.800&plusmn;0.53</td><td>0.080</td><td>&minus;1.269</td></tr>
-      <tr><td>Env8</td><td class="best">7.311&plusmn;0.61</td><td class="best">0.0161</td><td class="best">&minus;2.129</td><td>16.970&plusmn;0.49</td><td>0.086</td><td>&minus;1.245</td><td>154.6&plusmn;60.0</td><td>8.126</td><td>2.579</td><td>20.540&plusmn;0.52</td><td>0.126</td><td>&minus;1.034</td></tr>
+      <tr><td>Env1</td><td class="best">6.059&plusmn;0.443</td><td class="best">&minus;2.372</td><td>13.460&plusmn;0.260</td><td>&minus;1.597</td><td>184.9&plusmn;63.0</td><td>6.333</td><td>16.740&plusmn;0.530</td><td>&minus;1.352</td></tr>
+      <tr><td>Env2</td><td class="best">4.326&plusmn;0.298</td><td class="best">&minus;2.389</td><td>7.999&plusmn;0.230</td><td>&minus;1.783</td><td>83.20&plusmn;20.99</td><td>8.488</td><td>9.968&plusmn;0.743</td><td>&minus;1.512</td></tr>
+      <tr><td>Env3</td><td class="best">2.494&plusmn;0.437</td><td class="best">&minus;2.917</td><td>5.709&plusmn;0.242</td><td>&minus;2.075</td><td>134.9&plusmn;55.3</td><td>22.870</td><td>9.581&plusmn;1.744</td><td>&minus;1.536</td></tr>
+      <tr><td>Env4</td><td class="best">1.826&plusmn;0.220</td><td class="best">&minus;3.187</td><td>3.999&plusmn;0.417</td><td>&minus;2.597</td><td>224.1&plusmn;54.1</td><td>34.250</td><td>9.499&plusmn;1.378</td><td>&minus;1.711</td></tr>
+      <tr><td>Env5</td><td class="best">1.978&plusmn;0.144</td><td class="best">&minus;3.161</td><td>4.066&plusmn;0.183</td><td>&minus;2.593</td><td>163.6&plusmn;65.6</td><td>25.650</td><td>6.191&plusmn;0.262</td><td>&minus;2.127</td></tr>
+      <tr><td>Env6</td><td class="best">6.040&plusmn;0.421</td><td class="best">&minus;1.729</td><td>13.840&plusmn;0.300</td><td>&minus;0.926</td><td>218.0&plusmn;86.5</td><td>5.244</td><td>16.850&plusmn;0.340</td><td>&minus;0.697</td></tr>
+      <tr><td>Env7</td><td class="best">4.286&plusmn;0.552</td><td class="best">&minus;2.678</td><td>10.240&plusmn;0.330</td><td>&minus;1.678</td><td>253.7&plusmn;168.9</td><td>8.224</td><td>14.800&plusmn;0.530</td><td>&minus;1.269</td></tr>
+      <tr><td>Env8</td><td class="best">7.650&plusmn;0.704</td><td class="best">&minus;2.073</td><td>16.970&plusmn;0.490</td><td>&minus;1.245</td><td>154.6&plusmn;60.0</td><td>2.579</td><td>20.540&plusmn;0.520</td><td>&minus;1.034</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="fig-wrap fade-in">
-    <img src="./static/images/comparison_grid.jpg" alt="Qualitative comparison of FERN and POAM predictions and uncertainty maps">
-    <div class="fig-caption"><strong>Qualitative comparison.</strong> FERN vs. POAM across Env1, Env3, Env5, and Env7. FERN's predicted surfaces preserve fine-grained ridges and valleys that POAM's predictions smooth out, and FERN's uncertainty map tracks local prediction difficulty across the domain &mdash; while POAM's uncertainty stays low almost everywhere despite larger errors, indicating overconfidence rather than genuine calibration.</div>
+    <img src="./static/images/comparison_grid.jpg" alt="Qualitative comparison of FERN and POAM predictions and uncertainty maps across six environments">
+    <div class="fig-caption"><strong>Qualitative comparison.</strong> FERN vs. POAM across six environments: four SRTM terrain maps (Env1, Env3, Env5, Env7), a lake surface temperature field (Lake), and a coastal marsh elevation map (Marshland). FERN's predicted surfaces preserve fine-grained ridges and valleys that POAM's predictions smooth out, and FERN's uncertainty map tracks local prediction difficulty across the domain &mdash; while POAM's uncertainty stays low almost everywhere despite larger errors, indicating overconfidence rather than genuine calibration.</div>
   </div>
 
   <div class="fig-wrap fade-in">
@@ -173,34 +173,34 @@
 
 <!-- ABLATION -->
 <section id="ablation"><div class="inner-w fade-in" style="padding:0 2rem">
-  <div class="sec-label">Ablation</div><h2 class="sec-title">Ablation Study: FERN vs. POAM Under a Fixed Time Budget</h2>
+  <div class="sec-label">Ablation</div><h2 class="sec-title">Ablation Study: Uncertainty-Guided Planning vs. Network Capacity</h2>
   <div class="stats-row cols-3">
-    <div class="stat"><div class="stat-val">52.7%</div><div class="stat-label">Lower RMSE vs. POAM, fixed time budget</div></div>
-    <div class="stat"><div class="stat-val">1.7&ndash;2.8&times;</div><div class="stat-label">RMSE reduction factor across environments</div></div>
+    <div class="stat"><div class="stat-val">51.9%</div><div class="stat-label">Lower RMSE vs. POAM, fixed time budget</div></div>
+    <div class="stat"><div class="stat-val">1.4&ndash;2.4&times;</div><div class="stat-label">RMSE reduction factor across environments</div></div>
     <div class="stat"><div class="stat-val">8/8</div><div class="stat-label">Envs where FERN wins RMSE under the shared budget</div></div>
   </div>
 
-  <p style="font-size:.92rem;color:var(--text-sec);line-height:1.75;margin-bottom:1rem">To isolate the contribution of uncertainty-guided planning from the backbone itself, FERN's importance-sampled, TSP-routed planner is compared against POAM's greedy single-goal MaxEntropy planner under an identical 3,600-second navigation time budget, holding the pilot survey, evaluation grid, sensing rate, and noise level fixed for both methods.</p>
+  <p style="font-size:.92rem;color:var(--text-sec);line-height:1.75;margin-bottom:1rem">To isolate the contribution of uncertainty-guided planning from the backbone itself, FERN's importance-sampled, TSP-routed planner is compared against POAM's greedy single-goal MaxEntropy planner under an identical 3,600-second navigation time budget, holding the pilot survey, evaluation grid, sensing rate, and noise level fixed for both methods. A third arm, <strong>POAM&nbsp;(FERN)</strong>, separates the hypothesis from the capacity of the network that carries it: POAM's attentive kernel is reparameterized by FERN's front-end &mdash; a frozen random Fourier lift followed by three residual GELU blocks at width 256 (398,090 parameters, 2.4&times; the FERN arm) &mdash; in place of its original two-layer MLP, with everything else inherited from the POAM protocol. The FERN arm in this table runs at the lighter <em>D</em>=<em>H</em>=128 (165,504 parameters) rather than the 256 used above; under the benchmark protocol the two widths differ by 0.9% in RMSE on Env1.</p>
 
   <div class="data-table-wrap">
     <table class="data-table">
-      <caption><strong>Table.</strong> FERN vs. POAM under a shared 3,600-second navigation time budget (mean &plusmn; std, 10 seeds). Traj. Length is total distance flown (m) to exhaust the budget. FERN wins RMSE in every environment; POAM's wider, more conservative GP intervals give it a modest MSLL edge in most environments.</caption>
-      <thead><tr><th>Env</th><th colspan="3">FERN</th><th colspan="3">POAM</th></tr>
-      <tr><th></th><th>RMSE</th><th>MSLL</th><th>Traj. Length</th><th>RMSE</th><th>MSLL</th><th>Traj. Length</th></tr></thead>
+      <caption><strong>Table.</strong> FERN, POAM&nbsp;(FERN), and POAM under a shared 3,600-second navigation time budget. RMSE (m) and MSLL are final-episode mean &plusmn; std over 10 seeds; runs that ended before the budget are excluded (13 of 80 for POAM&nbsp;(FERN), 3 of 80 for POAM). Traj. L. (m) is the mean distance flown. Lower is better; best RMSE and MSLL in <strong>bold</strong>.</caption>
+      <thead><tr><th>Env</th><th colspan="3">FERN</th><th colspan="3">POAM (FERN)</th><th colspan="3">POAM</th></tr>
+      <tr><th></th><th>RMSE</th><th>MSLL</th><th>Traj. L.</th><th>RMSE</th><th>MSLL</th><th>Traj. L.</th><th>RMSE</th><th>MSLL</th><th>Traj. L.</th></tr></thead>
       <tbody>
-      <tr><td>Env1</td><td class="best">7.30&plusmn;1.62</td><td>&minus;1.55</td><td>3392.2&plusmn;4.0</td><td>14.55&plusmn;0.29</td><td class="best">&minus;1.87</td><td class="best">3343.9&plusmn;13.0</td></tr>
-      <tr><td>Env2</td><td class="best">5.20&plusmn;0.41</td><td>&minus;1.55</td><td>3392.7&plusmn;1.8</td><td>8.65&plusmn;0.17</td><td class="best">&minus;1.75</td><td class="best">3352.6&plusmn;21.6</td></tr>
-      <tr><td>Env3</td><td class="best">3.38&plusmn;0.64</td><td>&minus;1.94</td><td>3392.2&plusmn;2.9</td><td>7.71&plusmn;0.50</td><td class="best">&minus;1.95</td><td class="best">3386.7&plusmn;22.7</td></tr>
-      <tr><td>Env4</td><td class="best">2.87&plusmn;0.65</td><td>&minus;2.24</td><td>3393.8&plusmn;3.3</td><td>5.49&plusmn;0.18</td><td class="best">&minus;2.35</td><td class="best">3377.5&plusmn;14.6</td></tr>
-      <tr><td>Env5</td><td class="best">2.82&plusmn;0.09</td><td>&minus;2.18</td><td class="best">3392.7&plusmn;2.9</td><td>5.55&plusmn;0.29</td><td class="best">&minus;2.38</td><td>3420.6&plusmn;14.0</td></tr>
-      <tr><td>Env6</td><td class="best">5.45&plusmn;0.58</td><td>&minus;0.55</td><td>3391.8&plusmn;3.6</td><td>14.59&plusmn;0.25</td><td class="best">&minus;0.89</td><td class="best">3387.3&plusmn;13.2</td></tr>
-      <tr><td>Env7</td><td class="best">6.05&plusmn;1.06</td><td>&minus;1.44</td><td>3390.5&plusmn;3.3</td><td>12.82&plusmn;0.30</td><td class="best">&minus;1.75</td><td class="best">3363.1&plusmn;10.0</td></tr>
-      <tr><td>Env8</td><td class="best">7.04&plusmn;1.60</td><td>&minus;0.93</td><td>3393.4&plusmn;2.2</td><td>19.38&plusmn;0.59</td><td class="best">&minus;1.43</td><td class="best">3329.2&plusmn;17.3</td></tr>
+      <tr><td>Env1</td><td class="best">7.98&plusmn;0.80</td><td class="best">&minus;2.13&plusmn;0.18</td><td>3383.7</td><td>14.13&plusmn;0.70</td><td>&minus;1.64&plusmn;0.12</td><td>3309.3</td><td>14.55&plusmn;0.29</td><td>&minus;1.87&plusmn;0.05</td><td>3343.9</td></tr>
+      <tr><td>Env2</td><td class="best">6.02&plusmn;0.30</td><td>&minus;1.75&plusmn;0.16</td><td>3382.1</td><td>8.78&plusmn;0.40</td><td>&minus;1.66&plusmn;0.04</td><td>3298.0</td><td>8.65&plusmn;0.17</td><td class="best">&minus;1.75&plusmn;0.06</td><td>3352.6</td></tr>
+      <tr><td>Env3</td><td class="best">3.44&plusmn;0.32</td><td class="best">&minus;2.64&plusmn;0.09</td><td>3377.0</td><td>8.04&plusmn;3.03</td><td>&minus;1.79&plusmn;0.32</td><td>3302.0</td><td>7.71&plusmn;0.50</td><td>&minus;1.95&plusmn;0.06</td><td>3386.7</td></tr>
+      <tr><td>Env4</td><td class="best">2.25&plusmn;0.21</td><td class="best">&minus;2.97&plusmn;0.04</td><td>3378.4</td><td>9.35&plusmn;2.88</td><td>&minus;1.80&plusmn;0.34</td><td>3279.4</td><td>5.49&plusmn;0.18</td><td>&minus;2.35&plusmn;0.03</td><td>3377.5</td></tr>
+      <tr><td>Env5</td><td class="best">2.37&plusmn;0.24</td><td class="best">&minus;2.97&plusmn;0.06</td><td>3374.7</td><td>6.88&plusmn;1.71</td><td>&minus;2.08&plusmn;0.27</td><td>3319.8</td><td>5.55&plusmn;0.29</td><td>&minus;2.38&plusmn;0.06</td><td>3420.6</td></tr>
+      <tr><td>Env6</td><td class="best">6.61&plusmn;0.69</td><td class="best">&minus;1.48&plusmn;0.13</td><td>3374.1</td><td>13.42&plusmn;1.37</td><td>&minus;0.95&plusmn;0.10</td><td>3301.0</td><td>14.59&plusmn;0.25</td><td>&minus;0.89&plusmn;0.02</td><td>3387.3</td></tr>
+      <tr><td>Env7</td><td class="best">5.62&plusmn;0.50</td><td class="best">&minus;2.39&plusmn;0.08</td><td>3379.3</td><td>12.02&plusmn;1.34</td><td>&minus;1.56&plusmn;0.12</td><td>3330.5</td><td>12.82&plusmn;0.30</td><td>&minus;1.75&plusmn;0.07</td><td>3363.1</td></tr>
+      <tr><td>Env8</td><td class="best">8.35&plusmn;0.78</td><td class="best">&minus;1.80&plusmn;0.15</td><td>3380.4</td><td>16.98&plusmn;0.85</td><td>&minus;1.35&plusmn;0.07</td><td>3306.0</td><td>19.38&plusmn;0.59</td><td>&minus;1.43&plusmn;0.03</td><td>3329.2</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p style="font-size:.85rem;color:var(--text-mut);line-height:1.7;margin-top:1rem">FERN's trajectory lengths stay tightly clustered (&sim;3390&ndash;3394&nbsp;m, std 2&ndash;4&nbsp;m) across all environments, indicating stable, budget-saturating behavior, while POAM shows larger run-to-run variation. POAM's more conservative GP uncertainty intervals give it a modest MSLL edge in most environments, but FERN maintains substantially lower RMSE everywhere &mdash; evidence that uncertainty-guided batch planning, not just the backbone, is the primary driver of FERN's accuracy gains.</p>
+  <p style="font-size:.85rem;color:var(--text-mut);line-height:1.7;margin-top:1rem">FERN achieves lower RMSE in every environment (2.25&ndash;8.35 against 5.49&ndash;19.38 for POAM and 6.88&ndash;16.98 for POAM&nbsp;(FERN)), and better-calibrated MSLL than POAM in seven of eight, with Env2 essentially tied (&minus;1.75 vs. &minus;1.75). Transplanting FERN's front-end into POAM does not close the gap: averaged over the eight environments that arm reaches 11.20 RMSE, beside POAM's own 11.09 and well away from FERN's 5.33, helping POAM in four environments and hurting it in four. Its MSLL is worse than POAM's own in seven of eight (&minus;1.60 against &minus;1.80 on average), and it covers less ground than POAM in every environment. All three arms spend the full 3,600&nbsp;s navigating, with FERN's trajectory lengths the most consistent (3374&ndash;3384&nbsp;m, against 3329&ndash;3421&nbsp;m for POAM and 3279&ndash;3331&nbsp;m for POAM&nbsp;(FERN)). Attention-network capacity is therefore not what separates the two methods &mdash; the advantage follows the evidential head and the uncertainty-guided batch planner, not the backbone.</p>
 </div></section><div class="divider"></div>
 
 <!-- VIDEOS -->
@@ -301,7 +301,7 @@
 
   <div class="fig-wrap fade-in">
     <img src="./static/images/sim_exp_udep_f.jpg" alt="Marsh health simulation over the USGS 3DEP marshland site">
-    <div class="fig-caption"><strong>Site simulation, final episode.</strong> Left: ground-truth marsh terrain with the drone trajectory overlaid &mdash; red is the flown path accumulated since the pilot survey, cyan is the current episode's planned path. Top right: FERN's predicted terrain. Bottom right: total predictive uncertainty $\sigma_{\text{total}}$. Across the 10-episode mission, RMSE fell from 0.213&nbsp;m to 0.062&nbsp;m as the training set grew from 160 pilot measurements to 2,561.</div>
+    <div class="fig-caption"><strong>Site simulation, final episode.</strong> Left: ground-truth marsh terrain with the drone trajectory overlaid &mdash; red is the flown path accumulated since the pilot survey, cyan is the current episode's planned path. Top right: FERN's predicted terrain. Bottom right: total predictive uncertainty &sigma;<sub>total</sub>. Across the 10-episode mission, RMSE fell from 0.213&nbsp;m to 0.062&nbsp;m as the training set grew from 160 pilot measurements to 2,561.</div>
   </div>
 
   <h3 style="font-size:.95rem;font-weight:600;margin-top:2.5rem;margin-bottom:.3rem">Elevation Mapping Benchmark Environments</h3>
